@@ -15,7 +15,13 @@
       "keywords": "photos gallery pictures albums favorites",
       "navGroup": "Life",
       "icon": "image-multiple-outline",
-      "navOrder": 50
+      "navOrder": 50,
+      "children": [
+        { "id": "photos", "label": "Photos", "href": "/gallery", "tab": null },
+        { "id": "favorites", "label": "Favorites", "href": "/gallery?tab=favorites", "tab": "favorites" },
+        { "id": "albums", "label": "Albums", "href": "/gallery?tab=albums", "tab": "albums" },
+        { "id": "shared", "label": "Shared", "href": "/gallery?tab=shared", "tab": "shared" }
+      ]
     }
   ],
   "routes": [
