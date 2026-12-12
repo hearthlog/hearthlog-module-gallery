@@ -499,7 +499,7 @@
 <div class="flex min-h-0 flex-col lg:h-full">
     {#snippet galleryTabs()}
         <Tabs.Root value={tab} onValueChange={(value) => selectTab(value as 'photos' | 'favorites' | 'albums' | 'shared')}>
-            <Tabs.List class="stor-page-tabs stor-primary-tabs flex max-w-full items-center" aria-label="Gallery sections" {@attach tabIndicator}>
+            <Tabs.List class="stor-page-tabs stor-primary-tabs mobile-scroll flex max-w-full items-center overflow-x-auto" aria-label="Gallery sections" {@attach tabIndicator}>
                 <Tabs.Trigger value="photos" class="stor-page-tab">Photos</Tabs.Trigger>
                 <Tabs.Trigger value="favorites" class="stor-page-tab">Favorites</Tabs.Trigger>
                 <Tabs.Trigger value="albums" class="stor-page-tab">Albums</Tabs.Trigger>
@@ -507,7 +507,7 @@
             </Tabs.List>
         </Tabs.Root>
     {/snippet}
-    <PageHeader title="Gallery" tabs={galleryTabs} class="shrink-0 px-3 pt-4 pb-2">
+    <PageHeader title="Gallery" tabs={galleryTabs} class="stor-module-header shrink-0">
         <Button variant="ghost" class="hidden sm:inline-flex" onclick={() => backupOpen = true}><IconArchive class="h-4 w-4" /> Backup</Button>
         <CommandOnly>
             {#if tab === 'albums'}
