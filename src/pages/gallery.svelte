@@ -1,9 +1,8 @@
 <script lang="ts">
     import { onMount, tick } from 'svelte';
     import { page } from '$app/state';
-    import { goto } from '$app/navigation';
-    import { DropdownMenu, Tabs } from 'bits-ui';
-    import { tabIndicator } from '@hearthlog/sdk/ui';
+    import { afterNavigate, goto } from '$app/navigation';
+    import { DropdownMenu } from 'bits-ui';
     import { PageHeader } from "@hearthlog/sdk/ui";
     import { PageDataStatus } from "@hearthlog/sdk/ui";
     import { MobilePageAction } from "@hearthlog/sdk/ui";
@@ -55,7 +54,23 @@
     providePageResource(() => resource);
     const data = $derived(resource.data);
 
-    let tab = $state<'photos' | 'favorites' | 'albums' | 'shared'>(page.url.searchParams.get('tab') === 'shared' ? 'shared' : page.url.searchParams.get('tab') === 'albums' ? 'albums' : page.url.searchParams.get('tab') === 'favorites' ? 'favorites' : 'photos');
+    type GalleryTab = 'photos' | 'favorites' | 'albums' | 'shared';
+    function tabFrom(url: URL): GalleryTab {
+        const value = url.searchParams.get('tab');
+        return value === 'shared' || value === 'albums' || value === 'favorites' ? value : 'photos';
+    }
+    let tab = $state<GalleryTab>(tabFrom(page.url));
+    // The section tabs are links: when one changes the address, the page follows it and starts the new tab fresh.
+    afterNavigate(({ to }) => {
+        if (!to) return;
+        const next = tabFrom(to.url);
+        if (next === tab) return;
+        tab = next;
+        albumId = to.url.searchParams.get('album') ?? '';
+        selectionToken = '';
+        selectedPhotoIds = new Set();
+        opening = 'start';
+    });
     let albumId = $state(page.url.searchParams.get('album') ?? '');
     let createAlbumOpen = $state(false);
     let publishSource = $state<PublicationSource | null>(null);
@@ -159,7 +174,7 @@
     onMount(() => {
         const sync = () => {
             const url = new URL(window.location.href);
-            tab = url.searchParams.get('tab') === 'shared' ? 'shared' : url.searchParams.get('tab') === 'albums' ? 'albums' : url.searchParams.get('tab') === 'favorites' ? 'favorites' : 'photos';
+            tab = tabFrom(url);
             albumId = url.searchParams.get('album') ?? '';
             query = url.searchParams.get('q') ?? '';
             selectedId = url.searchParams.get('photo') ?? '';
@@ -497,17 +512,8 @@
 <PageDataStatus resource={resource} />
 
 <div class="flex min-h-0 flex-col lg:h-full">
-    {#snippet galleryTabs()}
-        <Tabs.Root value={tab} onValueChange={(value) => selectTab(value as 'photos' | 'favorites' | 'albums' | 'shared')}>
-            <Tabs.List class="stor-page-tabs stor-primary-tabs mobile-scroll flex max-w-full items-center overflow-x-auto" aria-label="Gallery sections" {@attach tabIndicator}>
-                <Tabs.Trigger value="photos" class="stor-page-tab">Photos</Tabs.Trigger>
-                <Tabs.Trigger value="favorites" class="stor-page-tab">Favorites</Tabs.Trigger>
-                <Tabs.Trigger value="albums" class="stor-page-tab">Albums</Tabs.Trigger>
-                <Tabs.Trigger value="shared" class="stor-page-tab">Shared</Tabs.Trigger>
-            </Tabs.List>
-        </Tabs.Root>
-    {/snippet}
-    <PageHeader title="Gallery" tabs={galleryTabs} class="stor-module-header shrink-0">
+    <!-- PageHeader draws Photos · Favorites · Albums · Shared from the manifest; they are addresses (`?tab=`). -->
+    <PageHeader title="Gallery" class="stor-module-header shrink-0">
         <Button variant="ghost" class="hidden sm:inline-flex" onclick={() => backupOpen = true}><IconArchive class="h-4 w-4" /> Backup</Button>
         <CommandOnly>
             {#if tab === 'albums'}
