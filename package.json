@@ -10,7 +10,8 @@
     "./data/*.js": "./src/data/*.ts",
     "./server/*.js": "./src/server/*.ts",
     "./startup.js": "./src/startup.ts",
-    "./attention.js": "./src/attention.ts"
+    "./attention.js": "./src/attention.ts",
+    "./styles.css": "./src/styles.css"
   },
   "dependencies": {
     "bits-ui": "^2.19.3",
@@ -19,7 +20,7 @@
     "kysely": "^0.29.6"
   },
   "peerDependencies": {
-    "@hearthlog/sdk": "^0.13.15"
+    "@hearthlog/sdk": "^0.13.40"
   },
   "repository": {
     "type": "git",

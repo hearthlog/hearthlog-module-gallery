@@ -41,6 +41,29 @@
           "href": "/gallery?tab=shared",
           "tab": "shared"
         }
+      ],
+      "shortcuts": [
+        {
+          "id": "add-photos",
+          "label": "Add photos",
+          "subtitle": "Import photos into your private gallery",
+          "keywords": "upload import photos pictures gallery add",
+          "href": "/gallery?add=1"
+        },
+        {
+          "id": "new-album",
+          "label": "New album",
+          "subtitle": "Create a new photo album",
+          "keywords": "album create gallery collection",
+          "href": "/gallery?tab=albums&newAlbum=1"
+        },
+        {
+          "id": "favorite-photos",
+          "label": "Favorite photos",
+          "subtitle": "Browse starred photos",
+          "keywords": "favorites starred hearts photos gallery",
+          "href": "/gallery?tab=favorites"
+        }
       ]
     }
   ],
@@ -52,6 +75,7 @@
       "fitsScreen": true
     }
   ],
+  "styles": "./src/styles.css",
   "data": {
     "definitions": "./src/data/definitions.ts",
     "repositories": "./src/data/repositories.ts"

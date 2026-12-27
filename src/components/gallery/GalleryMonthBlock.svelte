@@ -61,7 +61,6 @@
     style:--gallery-month-gap={`${geometry.monthGap}px`}
     aria-busy={!data}
 >
-    {#if beginning}<p class="gallery-beginning stor-serif-title">{beginning}</p>{/if}
     {#if block.part === 0}
         <MonthHeading month={block.month} count={block.month_photos}>
             {#snippet before()}
@@ -115,15 +114,7 @@
     .gallery-block { padding-inline: var(--gallery-inset-start) var(--gallery-inset-end); }
     .gallery-block.month-end { padding-bottom: var(--gallery-month-gap); }
     /* The selection bar floats over the list's end; the last photos stay reachable above it. */
-    .gallery-block.selection-room { padding-bottom: calc(var(--gallery-month-gap) + 64px); }
-    .gallery-beginning {
-        padding: 28px 0 6px;
-        color: var(--stor-muted-text);
-        font-size: 16px;
-        font-style: italic;
-        font-weight: 500;
-        text-align: center;
-    }
+    .gallery-block.selection-room { padding-bottom: calc(var(--gallery-month-gap) + 84px); }
     .gallery-month-albums { display: flex; min-width: 0; gap: 4px; overflow: hidden; }
     .gallery-chip {
         max-width: 14em;
