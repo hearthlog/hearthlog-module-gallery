@@ -95,7 +95,7 @@
         display: block;
         overflow: hidden;
         border: 0;
-        border-radius: 8px;
+        border-radius: var(--stor-tile-radius, 8px);
         padding: 0;
         background: var(--stor-surface-muted);
         color: inherit;

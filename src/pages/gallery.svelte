@@ -24,6 +24,7 @@
     } from "@hearthlog/sdk/ui";
     import GalleryTimeline, { type GalleryOpening, type GalleryTimelineSource } from '../components/gallery/GalleryTimeline.svelte';
     import { formatMonthParts, formatPhotoCount } from '../gallery/format.js';
+    import { movePhoto } from '../components/gallery/photo-motion.js';
     import PhotoViewer from '../components/gallery/PhotoViewer.svelte';
     import AlbumSection from '../components/gallery/AlbumSection.svelte';
     import PublicationManager, { type PublicationSource } from '../components/gallery/PublicationManager.svelte';
@@ -478,8 +479,9 @@
         updateUrl('photo', id);
     }
 
-    function closePhoto() {
+    function closePhoto(returnToGrid = true) {
         const photo = selected;
+        if (photo && returnToGrid) movePhoto(photo.id, false);
         selectedId = '';
         updateUrl('photo', '', 'replace');
         if (photo) void tick().then(() => (tab === 'albums' ? albumSection : timeline)?.revealPhoto(photo));
@@ -608,8 +610,8 @@
         try {
             await galleryPhotoCommands.remove({ id: selected.id }, { submissionId: crypto.randomUUID() });
             removeOpen = false;
-            closePhoto();
             selected = null;
+            closePhoto();
             await refreshPageData('app:gallery');
             notify.success('Photo removed');
         } catch { notify.error('Could not remove photo'); }
@@ -961,7 +963,7 @@
         onFavorite={() => void toggleFavorite()}
         onCaptionSaved={(caption) => { if (selected) selected = { ...selected, caption }; }}
         onRemove={() => (removeOpen = true)}
-        onOpenAlbum={(id) => { closePhoto(); openAlbumFromTimeline(id); }}
+        onOpenAlbum={(id) => { closePhoto(false); openAlbumFromTimeline(id); }}
     />
 {/if}
 

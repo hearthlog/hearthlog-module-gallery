@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { rememberPhoto } from './photo-motion.js';
     import { onMount } from 'svelte';
     import type { GalleryPhoto } from '@hearthlog/sdk/data';
     import { formatTileDay } from '../../gallery/format.js';
@@ -104,7 +105,7 @@
     {selectable}
     {selected}
     aria-describedby={status === 'pending' || status === 'needs_attention' || status === 'unavailable' ? statusId : undefined}
-    onOpen={() => onOpen()}
+    onOpen={(event) => { if (event.detail && !selectable) rememberPhoto(photo.id); onOpen(); }}
     {onSelect}
 >
     {#snippet overlay()}

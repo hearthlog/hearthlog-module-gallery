@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { takePreview, movePhoto, cancelPhoto } from './photo-motion.js';
     import { tick } from 'svelte';
     import { Dialog, DropdownMenu } from 'bits-ui';
     import type { GalleryPhoto, GalleryAlbum, AddGalleryAlbumPhotoEvent } from '@hearthlog/sdk/data';
@@ -67,7 +68,13 @@
     const availableAlbums = $derived(allAlbums.filter((a) => !memberIds.has(a.id)));
 
     $effect(() => {
-        void photo.id;
+        const id = photo.id;
+        cancelPhoto();
+        const preview = takePreview(id);
+        if (preview) {
+            imageUrl = preview;
+            void tick().then(() => { if (photo.id === id) movePhoto(id, true); });
+        }
         editingCaption = false;
         captionDraft = photo.caption;
         addingToAlbum = false;
@@ -88,8 +95,12 @@
             backdropUrl = show(blob);
             if (!imageUrl) imageUrl = backdropUrl;
         }).catch(() => undefined);
-        void galleryRendition(scope, 'display').then((blob) => {
-            if (!cancelled) imageUrl = show(blob);
+        void galleryRendition(scope, 'display').then(async (blob) => {
+            if (cancelled) return;
+            const display = new Image();
+            display.src = show(blob);
+            await display.decode();
+            if (!cancelled) imageUrl = display.src;
         }).catch((cause) => {
             if (!cancelled && !imageUrl) error = cause instanceof Error ? cause.message : 'Photo unavailable';
         });
@@ -252,7 +263,7 @@
 <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
     <Dialog.Portal>
         <Dialog.Overlay class="fixed inset-0 z-[var(--stor-layer-sheet)] bg-black/60" />
-        <Dialog.Content class="fixed inset-0 z-[var(--stor-layer-sheet-content)] overflow-hidden outline-none lg:inset-5 lg:rounded-[var(--stor-panel-radius)]">
+        <Dialog.Content class="gallery-private-viewer fixed inset-0 z-[var(--stor-layer-sheet-content)] overflow-hidden outline-none lg:inset-5 lg:rounded-[var(--stor-panel-radius)]">
             <ViewerFrame
                 title={formatPhotoDate(photo)}
                 subtitle={`${photo.filename}${photo.captured_at ? '' : ' · Imported'}`}
