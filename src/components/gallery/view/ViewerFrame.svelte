@@ -310,6 +310,9 @@
     .viewer-frame { display: flex; min-height: 0; width: 100%; flex: 1; align-items: center; justify-content: center; }
     .viewer-frame.zoomed { overflow: auto; align-items: flex-start; justify-content: flex-start; }
     .viewer-image { max-width: 100%; max-height: 100%; border-radius: 3px; object-fit: contain; box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.65); animation: viewer-in 260ms ease-out; cursor: zoom-in; }
+    :global(.gallery-private-viewer) .viewer-image:not(.zoomed) {
+        width: 100%; height: 100%; min-height: 0; animation: none; box-shadow: none;
+    }
     .viewer-image.zoomed { max-width: none; max-height: none; width: 185%; height: auto; margin: auto; cursor: zoom-out; }
     @keyframes viewer-in { from { opacity: 0.4; } }
     .viewer-message { margin: 0; color: var(--viewer-muted); font-size: 14px; }
