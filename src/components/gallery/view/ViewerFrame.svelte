@@ -19,6 +19,8 @@
     import IconChevronLeft from '~icons/mdi/chevron-left';
     import IconChevronRight from '~icons/mdi/chevron-right';
     import IconInformation from '~icons/mdi/information-outline';
+    import IconZoomIn from '~icons/mdi/magnify-plus-outline';
+    import IconZoomOut from '~icons/mdi/magnify-minus-outline';
 
     let {
         title,
@@ -30,6 +32,7 @@
         backdropUrl = '',
         alt,
         caption = '',
+        captionSlot,
         message = '',
         older = null,
         newer = null,
@@ -58,6 +61,8 @@
         backdropUrl?: string;
         alt: string;
         caption?: string;
+        /** Custom caption block (e.g. inline editor in the private viewer). */
+        captionSlot?: Snippet;
         /** Shown in place of the photo while it loads or when it fails. */
         message?: string;
         older?: ViewerStep | null;
@@ -81,6 +86,12 @@
     const hasDetails = $derived(details.length > 0 || Boolean(detailsExtra));
     let strip = $state<HTMLElement>();
     let touchStart: { x: number; y: number } | null = null;
+    let zoomed = $state(false);
+
+    $effect(() => {
+        void imageKey;
+        zoomed = false;
+    });
 
     $effect(() => {
         void film;
@@ -98,21 +109,30 @@
         onClose();
     }
 
+    function toggleZoom() {
+        if (!imageUrl) return;
+        zoomed = !zoomed;
+    }
+
     function handleKey(event: KeyboardEvent) {
         if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-        if ((event.target as HTMLElement | null)?.closest('input, textarea, select, [role="menu"]')) return;
+        if ((event.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"], [role="menu"]')) return;
+        const lower = event.key.toLowerCase();
         if (event.key === 'ArrowLeft' && older) { event.preventDefault(); onNavigate(older.id); }
         else if (event.key === 'ArrowRight' && newer) { event.preventDefault(); onNavigate(newer.id); }
-        else if (event.key === 'i' && hasDetails) detailsOpen = !detailsOpen;
+        else if (lower === 'i' && hasDetails) { event.preventDefault(); detailsOpen = !detailsOpen; }
+        else if (lower === 'z' && imageUrl) { event.preventDefault(); toggleZoom(); }
         else onKey?.(event);
     }
 
     function beginSwipe(event: TouchEvent) {
+        if (zoomed) { touchStart = null; return; }
         const touch = event.touches[0];
         touchStart = event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
     }
 
     function endSwipe(event: TouchEvent) {
+        if (zoomed) { touchStart = null; return; }
         const touch = event.changedTouches[0];
         if (!touchStart || !touch) return;
         const direction = gallerySwipeDirection(touchStart.x, touchStart.y, touch.clientX, touch.clientY);
@@ -142,6 +162,11 @@
                 </p>
             {/if}
         </div>
+        {#if imageUrl}
+            <button type="button" class="viewer-button" aria-label={zoomed ? 'Reset zoom' : 'Zoom in'} aria-pressed={zoomed} onclick={toggleZoom}>
+                {#if zoomed}<IconZoomOut />{:else}<IconZoomIn />{/if}
+            </button>
+        {/if}
         {@render actions?.()}
         {#if hasDetails}
             <button type="button" class="viewer-button" aria-label="Details" aria-expanded={detailsOpen} aria-controls={detailsId} onclick={() => detailsOpen = !detailsOpen}><IconInformation /></button>
@@ -149,19 +174,32 @@
     </header>
 
     <div class="viewer-body">
-        <div data-gallery-stage class="viewer-stage" role="group" aria-label="Photo" ontouchstart={beginSwipe} ontouchend={endSwipe}>
-            <div class="viewer-frame">
+        <div data-gallery-stage class="viewer-stage" class:zoomed role="group" aria-label="Photo" ontouchstart={beginSwipe} ontouchend={endSwipe}>
+            <div class="viewer-frame" class:zoomed>
                 {#if imageUrl}
-                    {#key imageKey}<img src={imageUrl} {alt} class="viewer-image" />{/key}
+                    {#key imageKey}
+                        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+                        <img
+                            src={imageUrl}
+                            {alt}
+                            class="viewer-image"
+                            class:zoomed
+                            ondblclick={toggleZoom}
+                        />
+                    {/key}
                 {:else}
                     <p class="viewer-message" role="status">{message || 'Loading photo…'}</p>
                 {/if}
             </div>
-            {#if caption}<p class="viewer-caption">{caption}</p>{/if}
-            {#if older}
+            {#if captionSlot}
+                {@render captionSlot()}
+            {:else if caption}
+                <p class="viewer-caption">{caption}</p>
+            {/if}
+            {#if older && !zoomed}
                 <svelte:element this={older.href ? 'a' : 'button'} type={older.href ? undefined : 'button'} href={older.href} rel={older.href ? 'prev' : undefined} class="viewer-button viewer-step previous" aria-label="Older photo" onclick={(event: MouseEvent) => step(event, older!)} role={older.href ? undefined : 'button'} tabindex="0"><IconChevronLeft /></svelte:element>
             {/if}
-            {#if newer}
+            {#if newer && !zoomed}
                 <svelte:element this={newer.href ? 'a' : 'button'} type={newer.href ? undefined : 'button'} href={newer.href} rel={newer.href ? 'next' : undefined} class="viewer-button viewer-step next" aria-label="Newer photo" onclick={(event: MouseEvent) => step(event, newer!)} role={newer.href ? undefined : 'button'} tabindex="0"><IconChevronRight /></svelte:element>
             {/if}
         </div>
@@ -268,8 +306,11 @@
     .viewer :global(.viewer-button:focus-visible) { outline: 2px solid #fff; outline-offset: 1px; }
     .viewer-body { position: relative; z-index: 1; display: flex; min-height: 0; flex: 1; }
     .viewer-stage { position: relative; display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px; }
+    .viewer-stage.zoomed { padding: 8px; }
     .viewer-frame { display: flex; min-height: 0; width: 100%; flex: 1; align-items: center; justify-content: center; }
-    .viewer-image { max-width: 100%; max-height: 100%; border-radius: 3px; object-fit: contain; box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.65); animation: viewer-in 260ms ease-out; }
+    .viewer-frame.zoomed { overflow: auto; align-items: flex-start; justify-content: flex-start; }
+    .viewer-image { max-width: 100%; max-height: 100%; border-radius: 3px; object-fit: contain; box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.65); animation: viewer-in 260ms ease-out; cursor: zoom-in; }
+    .viewer-image.zoomed { max-width: none; max-height: none; width: 185%; height: auto; margin: auto; cursor: zoom-out; }
     @keyframes viewer-in { from { opacity: 0.4; } }
     .viewer-message { margin: 0; color: var(--viewer-muted); font-size: 14px; }
     .viewer-caption { max-width: 42rem; margin: 0; color: var(--viewer-ink); font-family: var(--stor-font-serif, ui-serif, Georgia, serif); font-size: 16px; font-style: italic; font-weight: 500; text-align: center; }

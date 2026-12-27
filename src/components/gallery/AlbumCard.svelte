@@ -37,5 +37,8 @@
         {:else}<IconImage class="h-8 w-8" />{/if}
     </span>
     <span class="mt-2 block truncate text-sm font-semibold text-[var(--stor-ink)]">{album.title}</span>
-    <span class="block text-xs text-[var(--stor-muted-text)]">{album.photo_count} {album.photo_count === 1 ? 'photo' : 'photos'}</span>
+    {#if album.description}
+        <span class="block truncate text-xs text-[var(--stor-muted-text)]">{album.description}</span>
+    {/if}
+    <span class="block text-xs tabular-nums text-[var(--stor-muted-text)]">{album.photo_count} {album.photo_count === 1 ? 'photo' : 'photos'}</span>
 </button>
