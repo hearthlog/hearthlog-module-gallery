@@ -20,7 +20,7 @@
     "kysely": "^0.29.6"
   },
   "peerDependencies": {
-    "@hearthlog/sdk": "^0.13.40"
+    "@hearthlog/sdk": "^0.13.43"
   },
   "repository": {
     "type": "git",

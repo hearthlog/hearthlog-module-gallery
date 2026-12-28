@@ -434,7 +434,7 @@
 {:else if albums.length === 0}
     <div class="flex flex-1 items-center justify-center p-6">
         <EmptyState icon={IconImage} title="No albums yet" description="Collect photos without making another copy of each file.">
-            <CommandOnly><Button onclick={onCreate}><IconPlus class="h-4 w-4" /> New album</Button></CommandOnly>
+            <CommandOnly><Button data-dialog-origin={openCreate || undefined} onclick={onCreate}><IconPlus class="h-4 w-4" /> New album</Button></CommandOnly>
         </EmptyState>
     </div>
 {:else}
@@ -456,7 +456,7 @@
             <Input id="album-description" bind:value={description} maxlength={240} placeholder="Optional short note" />
         </Field>
         {#if error}<p role="alert" class="text-sm text-[var(--stor-negative)]">{error}</p>{/if}
-        <div class="flex justify-end"><Button type="submit" disabled={busy}>{busy ? 'Saving…' : editOpen ? 'Save album' : 'Create album'}</Button></div>
+        <div class="flex justify-end gap-2"><Button variant="secondary" onclick={() => { editOpen = false; onCloseCreate(); }}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? 'Saving…' : editOpen ? 'Save album' : 'Create album'}</Button></div>
     </form>
 </CommandModal>
 

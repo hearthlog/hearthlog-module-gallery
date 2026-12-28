@@ -737,7 +737,7 @@
                         <IconPlus class="h-4 w-4" /> Add to album
                     </Button>
                 {:else}
-                    <Button class="hidden lg:inline-flex" shortcut="N" onclick={() => (createAlbumOpen = true)}>
+                    <Button class="hidden lg:inline-flex" shortcut="N" data-dialog-origin={createAlbumOpen || undefined} onclick={() => (createAlbumOpen = true)}>
                         <IconPlus class="h-4 w-4" /> New album
                     </Button>
                 {/if}
